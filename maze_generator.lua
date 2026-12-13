@@ -1,6 +1,5 @@
 local MazeGenerator = {}
 
--- Fungsi untuk membuat Part dasar dengan cepat
 local function createPart(parent, size, pos, color, material, anchored)
     local part = Instance.new("Part")
     part.Size = size
@@ -12,7 +11,6 @@ local function createPart(parent, size, pos, color, material, anchored)
     return part
 end
 
--- Bangun Labirin menggunakan algoritma Recursive Backtracker
 function MazeGenerator.Build(originPos, cols, rows, cellSize, wallHeight)
     local folder = Instance.new("Folder")
     folder.Name = "GeneratedMaze"
@@ -42,7 +40,7 @@ function MazeGenerator.Build(originPos, cols, rows, cellSize, wallHeight)
         end
     end
 
-    -- Algoritma penggalian jalur labirin
+    -- Algoritma Recursive Backtracker
     local stack = {}
     local current = { x = 1, z = 1 }
     grid[1][1].visited = true
@@ -72,9 +70,11 @@ function MazeGenerator.Build(originPos, cols, rows, cellSize, wallHeight)
         end
     end
 
-    -- Buka pintu masuk (1,1) dan pintu keluar (cols, rows)
-    grid[1][1].walls.west = false
-    grid[cols][rows].walls.east = false
+    -- Acak posisi baris Start (sisi Barat/Kiri) dan Finish (sisi Timur/Kanan)
+    local startRow = math.random(1, rows)
+    local finishRow = math.random(1, rows)
+    grid[1][startRow].walls.west = false
+    grid[cols][finishRow].walls.east = false
 
     -- Render dinding 3D ke Workspace
     local wallThick = 2
@@ -100,13 +100,19 @@ function MazeGenerator.Build(originPos, cols, rows, cellSize, wallHeight)
         end
     end
 
-    -- Portal Finish di ujung labirin
-    local finishPos = originPos + Vector3.new(cols * cellSize + 8, 4, (rows - 0.5) * cellSize)
+    -- Penanda Start & Portal Finish di koordinat baris acak
+    local startPos = originPos + Vector3.new(-4, 4, (startRow - 0.5) * cellSize)
+    local startMarker = createPart(folder, Vector3.new(2, 10, 10), startPos, Color3.fromRGB(80, 180, 255), Enum.Material.Neon)
+    startMarker.Name = "StartMarker"
+    startMarker.CanCollide = false
+    startMarker.Transparency = 0.6
+
+    local finishPos = originPos + Vector3.new(cols * cellSize + 8, 4, (finishRow - 0.5) * cellSize)
     local finishPortal = createPart(folder, Vector3.new(4, 10, 10), finishPos, Color3.fromRGB(0, 255, 170), Enum.Material.Neon)
     finishPortal.Name = "FinishPortal"
     finishPortal.CanCollide = false
 
-    return folder, finishPortal
+    return folder, finishPortal, startPos
 end
 
 return MazeGenerator
